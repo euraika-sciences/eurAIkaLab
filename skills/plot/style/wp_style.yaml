@@ -1,0 +1,89 @@
+# wp_style.yaml — Wild Peaches house style for data plots.
+# The single source of truth. After editing, run:
+#     python scripts/gen_adapters.py style/wp_style.yaml
+# which rewrites the native style files for Python, Julia, R and Wolfram.
+#
+# Units: every size is in CSS pixels as the reader sees them on the page.
+# Adapters treat 1 CSS px = 1 pt at 72 dpi, then export at `output.scale`.
+
+version: 1.0.0
+
+page:
+  background: "#fffff8"      # Tufte CSS body background
+  text: "#111111"            # Tufte CSS body text
+  muted: "#6b6b66"           # tick labels, annotations of lesser weight
+  grid: "#e6e6dc"            # only used when grid: true
+
+fonts:
+  # ETBembo is the internal family name of ET Book (MIT license). Use the
+  # *line-figures* files: old-style figures make tick labels uneven.
+  family: [ETBembo, Palatino Linotype, Palatino, Book Antiqua, Georgia, DejaVu Serif]
+  math: cm                   # Computer Modern, to match KaTeX in the article
+  size:
+    label: 15                # axis labels
+    tick: 13
+    annotation: 13           # direct labels on lines, notes
+    legend: 13
+    panel_label: 15          # (a), (b) on multi-panel figures
+
+sizes:                       # [width, height] in CSS px
+  main: [720, 450]           # main text column (fixed 720 px in the site CSS)
+  main_tall: [720, 600]
+  main_square: [600, 600]
+  margin: [300, 240]         # sidenote margin figure
+  full: [1100, 550]          # full-width figure
+  hero: [1200, 630]          # og:image proportions
+
+output:
+  scale: 2                   # 2x for high-density screens
+  format: png
+  out_dir: img               # relative to the project folder
+  meta_dir: plots            # scripts and sidecar JSON live here
+
+lines:
+  width: 2.0
+  marker_size: 6
+  marker_edge: 0             # filled markers, no outline
+  errorbar_cap: 3
+
+axes:
+  spines: [left, bottom]     # Tufte: no top/right axis lines
+  spine_width: 0.8
+  tick_length: 4
+  tick_width: 0.8
+  tick_direction: out
+  grid: false
+  margins: 0.03
+  title: false               # the caption carries the title
+
+legend:
+  frame: false
+  prefer_direct_labels: true # label lines at their ends instead of a legend box
+
+# Okabe & Ito (2008) Color Universal Design palette. Ordered so the first
+# four stay furthest apart under simulated deuteranopia and protanopia
+# (min ΔE 25, Machado et al. 2009). Yellow (#F0E442) is excluded from
+# lines: too little contrast with #fffff8. It is available for fills only.
+palette:
+  categorical: ["#0072B2", "#D55E00", "#009E73", "#56B4E9", "#E69F00", "#CC79A7", "#000000"]
+  fill_only: ["#F0E442"]
+  highlight: "#D55E00"       # one series to draw the eye to
+  context: "#B5B5AC"         # de-emphasized series drawn in gray
+
+# Redundant encodings so series stay distinct in grayscale and for
+# color-vision deficiencies. Cycled together with the categorical palette.
+markers: [circle, square, triangle_up, diamond, triangle_down, plus, x]
+dashes: [solid, dashed, dotted, dashdot]
+
+colormaps:                   # explicit 9-stop lists so every language matches
+  sequential:                # viridis
+    ["#440154", "#472d7b", "#3b528b", "#2c728e", "#21918c", "#28ae80", "#5ec962", "#addc30", "#fde725"]
+  sequential_alt:            # cividis (designed for color-vision deficiencies)
+    ["#00224e", "#1a386f", "#434e6c", "#61656f", "#7d7c78", "#9b9476", "#bcae6c", "#dec958", "#fee838"]
+  diverging:                 # ColorBrewer RdBu, blue = low, red = high
+    ["#053061", "#2a71b2", "#6bacd1", "#c2ddec", "#f7f6f6", "#fbccb4", "#e48066", "#ba2832", "#67001f"]
+
+checks:
+  background_tolerance: 3    # max channel difference for corner pixels
+  off_palette_max: 0.02      # max fraction of saturated pixels not near a palette color
+  palette_tolerance: 40      # RGB distance counted as "near"

@@ -1,0 +1,5 @@
+name = "sum_odd"
+defaultTargets = ["SumOdd"]
+
+[[lean_lib]]
+name = "SumOdd"

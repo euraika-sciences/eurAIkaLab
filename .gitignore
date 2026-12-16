@@ -1,0 +1,5 @@
+# Local / generated
+*.log
+*.bak
+.lake/
+__pycache__/

@@ -1,0 +1,198 @@
+"""
+    WPPlot — Wild Peaches house style for Makie (CairoMakie).
+
+    include("path/to/WPPlot.jl"); using .WPPlot
+    fig, ax = wp_figure(:main)
+    for (i, (k, lab)) in enumerate([(0.08, "wild type"), (0.05, "low light")])
+        y = 2 .* exp.(k .* t)
+        lines!(ax, t, y; wp_series(i)...)
+        wp_direct_label!(ax, t, y, lab; i)
+    end
+    ax.xlabel = "Time (h)"; ax.ylabel = L"Area \$A\$ (cm\$^2\$)"
+    wp_save(fig, "slime-area"; alt = "...", data = ["data/area.csv"], seed = 1,
+            script = @__FILE__)
+
+`wp_save` refuses a figure that breaks the house rules and writes
+`<project>/img/<name>.png` (2x) and `<project>/plots/<name>.json`.
+Requires CairoMakie. SHA and Dates are standard libraries.
+"""
+module WPPlot
+
+using CairoMakie
+using SHA, Dates, Printf
+
+export wp_theme, wp_use, wp_figure, wp_series, wp_highlight, wp_context, wp_cmap,
+       wp_direct_label!, wp_panel_labels!, wp_check, wp_save, WP
+
+include(joinpath(@__DIR__, "wp_style_gen.jl"))
+
+const FONTDIR = let c = [joinpath(@__DIR__, "..", "..", "fonts"), joinpath(@__DIR__, "fonts")]
+    i = findfirst(isdir, c); i === nothing ? nothing : c[i]
+end
+
+col(h) = parse(Makie.Colors.Colorant, h)
+
+# Tick labels with the fewest decimals (0-8) that show every value exactly.
+# Printf writes a plain hyphen for negatives: ET Book has no U+2212 minus sign,
+# which Makie's default labels use.
+function wp_tickformat(vs)
+    isempty(vs) && return String[]
+    tol = 1e-9 * max(1.0, maximum(abs, vs))
+    k = findfirst(d -> all(v -> isapprox(v, round(v; digits = d); atol = tol), vs), 0:8)
+    d = k === nothing ? 8 : k - 1
+    fmt = Printf.Format("%.$(d)f")
+    [replace(Printf.format(fmt, v), r"^-(0(\.0*)?)$" => s"\1") for v in vs]   # no "-0"
+end
+
+function _fonts()
+    FONTDIR === nothing && return (; regular = WP.fonts.family[1])
+    f(n) = joinpath(FONTDIR, n)
+    (; regular = f("et-book-roman-line-figures.ttf"),
+       bold = f("et-book-bold-line-figures.ttf"),
+       italic = f("et-book-display-italic-old-style-figures.ttf"))
+end
+
+function wp_theme()
+    p, fs, a, ln = WP.page, WP.fonts.size, WP.axes, WP.lines
+    Theme(;
+        fontsize = fs.tick,
+        fonts = _fonts(),
+        backgroundcolor = col(p.background),
+        textcolor = col(p.text),
+        palette = (; color = col.(WP.palette.categorical), marker = WP_MARKERS,
+                   linestyle = WP_DASHES),
+        Axis = (;
+            backgroundcolor = col(p.background),
+            topspinevisible = "top" in a.spines, rightspinevisible = "right" in a.spines,
+            leftspinevisible = "left" in a.spines, bottomspinevisible = "bottom" in a.spines,
+            spinewidth = a.spine_width,
+            xgridvisible = a.grid, ygridvisible = a.grid,
+            xgridcolor = col(p.grid), ygridcolor = col(p.grid),
+            xminorgridvisible = false, yminorgridvisible = false,
+            xtickalign = a.tick_direction == "out" ? 0 : 1,
+            ytickalign = a.tick_direction == "out" ? 0 : 1,
+            xticksize = a.tick_length, yticksize = a.tick_length,
+            xtickwidth = a.tick_width, ytickwidth = a.tick_width,
+            xlabelsize = fs.label, ylabelsize = fs.label,
+            xticklabelsize = fs.tick, yticklabelsize = fs.tick,
+            xticklabelcolor = col(p.muted), yticklabelcolor = col(p.muted),
+            xtickformat = wp_tickformat, ytickformat = wp_tickformat,
+            xautolimitmargin = (a.margins, a.margins),
+            yautolimitmargin = (a.margins, a.margins),
+            titlevisible = a.title,
+        ),
+        Colorbar = (; spinewidth = a.spine_width, ticklabelsize = fs.tick,
+                    ticklabelcolor = col(p.muted), labelsize = fs.label,
+                    tickformat = wp_tickformat),
+        Legend = (; framevisible = WP.legend.frame, labelsize = fs.legend,
+                  backgroundcolor = col(p.background)),
+        Lines = (; linewidth = ln.width),
+        Scatter = (; markersize = 1.5 * ln.marker_size, strokewidth = ln.marker_edge),
+        ScatterLines = (; linewidth = ln.width, markersize = 1.5 * ln.marker_size),
+        Errorbars = (; whiskerwidth = 2 * ln.errorbar_cap),
+        Text = (; fontsize = fs.annotation),
+    )
+end
+
+wp_use() = set_theme!(wp_theme())
+
+"""New figure at a preset size with one Axis. Panels only when comparison is the point."""
+function wp_figure(preset::Symbol = :main; axis = true)
+    wp_use()
+    haskey(WP.sizes, preset) || error("unknown preset $preset; use one of $(keys(WP.sizes))")
+    w, h = getfield(WP.sizes, preset)
+    fig = Figure(; size = (w, h))
+    fig.attributes[:wp_preset] = preset
+    fig.attributes[:wp_size] = (w, h)
+    axis ? (fig, Axis(fig[1, 1])) : fig
+end
+
+wp_series(i::Integer; marker = false, dash = false) = begin
+    k = i - 1
+    d = Dict{Symbol, Any}(:color => col(WP.palette.categorical[mod(k, length(WP.palette.categorical)) + 1]))
+    marker && (d[:marker] = WP_MARKERS[mod(k, length(WP_MARKERS)) + 1])
+    dash && (d[:linestyle] = WP_DASHES[mod(k, length(WP_DASHES)) + 1])
+    (; d...)
+end
+wp_highlight() = (; color = col(WP.palette.highlight))
+wp_context() = (; color = col(WP.palette.context), linewidth = 0.6 * WP.lines.width)
+wp_cmap(kind::Symbol = :sequential) = cgrad(col.(getfield(WP.colormaps, kind)))
+
+"""Label a line at its last point in its series color (replaces a legend)."""
+function wp_direct_label!(ax, xs, ys, label; i = 1, color = nothing)
+    c = color === nothing ? wp_series(i).color : color
+    text!(ax, last(xs), last(ys); text = label, color = c, align = (:left, :center),
+          offset = (6, 0), fontsize = WP.fonts.size.annotation)
+end
+
+function wp_panel_labels!(fig, axes; start = 'a')
+    for (k, ax) in enumerate(axes)
+        Label(fig[fldmod1(k, size(fig.layout)[2])...], "($(start + k - 1))";
+              tellwidth = false, tellheight = false, halign = :left, valign = :top,
+              fontsize = WP.fonts.size.panel_label, padding = (-30, 0, 0, -20))
+    end
+end
+
+"""Rule violations for a figure (empty vector = clean)."""
+function wp_check(fig)
+    probs = String[]
+    get(fig.attributes, :wp_preset, nothing) === nothing &&
+        push!(probs, "figure not made with wp_figure(preset)")
+    ok = Set(lowercase.(vcat(WP.palette.categorical, WP.palette.fill_only,
+                             [WP.palette.highlight, WP.palette.context],
+                             [WP.page.background, WP.page.text, WP.page.muted, WP.page.grid])))
+    for ax in filter(x -> x isa Axis, fig.content)
+        isempty(strip(string(ax.xlabel[]))) && push!(probs, "an axis has no x label")
+        isempty(strip(string(ax.ylabel[]))) && push!(probs, "an axis has no y label")
+        !isempty(strip(string(ax.title[]))) && push!(probs, "title `$(ax.title[])`: put it in the caption")
+        for p in ax.scene.plots
+            c = try p.color[] catch; nothing end   # plots without a single color are skipped
+            c isa Makie.Colors.Colorant || continue
+            h = "#" * lowercase(Makie.Colors.hex(Makie.Colors.RGB(c)))
+            h in ok || push!(probs, "color $h is not in the palette")
+        end
+    end
+    unique(probs)
+end
+
+_esc(s) = replace(string(s), "\\" => "\\\\", "\"" => "\\\"", "\n" => "\\n")
+_json(x::Nothing) = "null"
+_json(x::Bool) = string(x)
+_json(x::Number) = string(x)
+_json(x::AbstractString) = "\"" * _esc(x) * "\""
+_json(x::Symbol) = _json(string(x))
+_json(x::AbstractVector) = "[" * join(_json.(x), ", ") * "]"
+_json(x::AbstractDict) = "{\n" * join(["  \"$(_esc(k))\": $(_json(v))" for (k, v) in x], ",\n") * "\n}"
+
+"""Check the figure, then write img/<name>.png and plots/<name>.json."""
+function wp_save(fig, name::AbstractString; alt::AbstractString, data = String[],
+                 seed = nothing, project = pwd(), script = nothing, note = "",
+                 strict = true)
+    length(split(alt)) >= 5 || error("alt text is required (a full sentence)")
+    probs = wp_check(fig)
+    if !isempty(probs)
+        msg = "figure breaks house rules:\n  - " * join(probs, "\n  - ")
+        strict ? error(msg) : @warn msg
+    end
+    out = joinpath(project, WP.output.out_dir, "$name.$(WP.output.format)")
+    meta = joinpath(project, WP.output.meta_dir, "$name.json")
+    mkpath(dirname(out)); mkpath(dirname(meta))
+    CairoMakie.save(out, fig; px_per_unit = WP.output.scale)
+    ver(m) = try string(pkgversion(m)) catch; "unknown" end
+    side = Dict{String, Any}(
+        "name" => name, "image" => relpath(out, project), "alt" => alt, "note" => note,
+        "preset" => get(fig.attributes, :wp_preset, nothing) |> x -> x === nothing ? nothing : string(x[]),
+        "size_css_px" => haskey(fig.attributes, :wp_size) ? collect(fig.attributes[:wp_size][]) : nothing,
+        "scale" => WP.output.scale,
+        "script" => script === nothing ? (isempty(PROGRAM_FILE) ? nothing : abspath(PROGRAM_FILE)) : abspath(script),
+        "data" => [Dict("path" => d, "sha256" => bytes2hex(open(sha256, d))) for d in data],
+        "seed" => seed, "style_version" => WP.version,
+        "language" => "Julia $(VERSION)",
+        "packages" => Dict("CairoMakie" => ver(CairoMakie), "Makie" => ver(Makie)),
+        "created" => Dates.format(now(), "yyyy-mm-ddTHH:MM:SS"),
+    )
+    write(meta, _json(side))
+    out
+end
+
+end # module
