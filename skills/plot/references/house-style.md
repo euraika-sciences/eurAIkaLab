@@ -74,7 +74,7 @@ checks the size, background, palette and sidecar. `--cvd-out` writes a strip (or
 |---|---|---|
 | Python | matplotlib | Tested |
 | R | ggplot2 (+ ragg) | Tested. Colors follow factor-level order, so put the main series first in `levels`. |
-| Julia | CairoMakie | Tested for scatter plots and saving (CairoMakie 0.15, Julia 1.12); lines, heatmaps and direct labels not yet exercised. Math via `L"..."` (MathTeXEngine). |
+| Julia | CairoMakie; GLMakie for interactive windows | Tested for scatter plots and saving (CairoMakie 0.15, Julia 1.12), including a figure viewed in GLMakie and saved through CairoMakie; 3D surfaces display and rotate in GLMakie. Lines, heatmaps and direct labels not yet exercised. Math via `L"..."` (MathTeXEngine). |
 | Wolfram | built-in | Not yet tested end to end. Ticks stay inward (no global option for that). The free option is the Wolfram Engine. |
 
 ## Known limits

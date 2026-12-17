@@ -1,6 +1,6 @@
 ---
 name: plot
-description: Write paste-ready code for a data plot in the house style (Okabe-Ito palette, ET Book font, cream background, preset sizes), in the language of the open file (Python/matplotlib, Julia/CairoMakie, R/ggplot2, Wolfram). Returns code only; never runs it or writes files. Use on /plot, e.g. "/plot v,t -line", or when the user asks for plotting code for variables in their workspace.
+description: Write paste-ready code for a data plot in the house style (Okabe-Ito palette, ET Book font, cream background, preset sizes), in the language of the open file (Python/matplotlib, Julia/CairoMakie with an interactive GLMakie window on request, R/ggplot2, Wolfram). Returns code only; never runs it or writes files. Use on /plot, e.g. "/plot v,t -line", or when the user asks for plotting code for variables in their workspace.
 ---
 
 # /plot: code only
@@ -22,6 +22,8 @@ Read `references/templates.md` and `references/chart_guide.md` once per session 
 | `<y>,<x>` | `y` against `x`: **first name is vertical, second horizontal**, as in "v versus t". No `x`: against index (for `-hist`, the distribution of `y`). | `v,t` |
 | `+` | Several series on the same axes | `v_wild+v_cold,t` |
 | `-line` (default) `-scatter` `-step` `-hist` `-bar` `-heat` `-contour` | Chart type. `-heat`/`-contour` take a matrix: `Z` or `Z,x,y` | `-scatter` |
+| `-surface` | 3D surface of a matrix, `Z,x,y` (Julia only) | `-surface` |
+| `-gl` | Julia only: show the plot in an interactive GLMakie window (zoom, pan; rotate in 3D). Saving still uses CairoMakie | `-gl` |
 | `-preset <name>` | `main` (default), `main_tall`, `main_square`, `margin`, `full`, `hero` | `-preset margin` |
 | `-logx` `-logy` | Log axes | |
 | `-dash` `-marker` | Redundant encodings (use for 3+ series) | |

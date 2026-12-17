@@ -11,7 +11,7 @@ Each system has different strengths, and where they disagree or one cannot finis
 |---|---|---|
 | Symbolics.jl | `functions.jl` | Julia, `] add Symbolics` |
 | SymPy | `check_sympy.py` | Python, `pip install sympy` |
-| Wolfram | `/to-wolfram` skill | Wolfram Engine (free licence) and MathLink.jl |
+| Wolfram | `wolfram-check.wb`, or the `/to-wolfram` skill | Wolfram Engine (free licence); Wolfbook, or MathLink.jl |
 
 ## SymPy
 
@@ -31,6 +31,10 @@ integral from 0 to oo = 2
 ## Symbolics.jl
 
 In the Julia REPL, from this folder: `include("functions.jl")`. It differentiates `sigma`, subtracts the claimed derivative and simplifies. Symbolics.jl may leave the difference in a form that is zero but not written as `0`; the script then evaluates it at three points, which is the check that counts.
+
+## Wolfram, in a Wolfbook notebook
+
+Open `wolfram-check.wb` (needs the Wolfbook extension and the Wolfram Engine) and choose *Run All*. Expected: `True`, $e^{-x}(-x^2-2x-2)$, `2`, and a plot of $x^2e^{-x}$ peaking at $x = 2$.
 
 ## Wolfram, through the `/to-wolfram` skill
 

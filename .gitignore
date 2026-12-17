@@ -2,4 +2,6 @@
 *.log
 *.bak
 .lake/
+# Wolfbook plot images written next to a notebook when it runs
+examples/**/img/
 __pycache__/

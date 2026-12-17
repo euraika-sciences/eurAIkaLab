@@ -81,6 +81,14 @@ function wp_theme()
             yautolimitmargin = (a.margins, a.margins),
             titlevisible = a.title,
         ),
+        Axis3 = (;
+            xtickformat = wp_tickformat, ytickformat = wp_tickformat, ztickformat = wp_tickformat,
+            xlabelsize = fs.label, ylabelsize = fs.label, zlabelsize = fs.label,
+            xticklabelsize = fs.tick, yticklabelsize = fs.tick, zticklabelsize = fs.tick,
+            xticklabelcolor = col(p.muted), yticklabelcolor = col(p.muted), zticklabelcolor = col(p.muted),
+            titlevisible = a.title,
+            protrusions = (60, 30, 30, 30),   # room on the left for the z label
+        ),
         Colorbar = (; spinewidth = a.spine_width, ticklabelsize = fs.tick,
                     ticklabelcolor = col(p.muted), labelsize = fs.label,
                     tickformat = wp_tickformat),
@@ -96,15 +104,23 @@ end
 
 wp_use() = set_theme!(wp_theme())
 
-"""New figure at a preset size with one Axis. Panels only when comparison is the point."""
-function wp_figure(preset::Symbol = :main; axis = true)
+"""
+New figure at a preset size with one Axis (or Axis3 with `three_d = true`).
+Panels only when comparison is the point.
+
+For an interactive window (zoom, pan, rotate in 3D), load GLMakie before showing the figure:
+`using GLMakie; GLMakie.activate!(inline = false)`. `wp_save` always renders the file with
+CairoMakie, so saved figures are the same whichever backend was used to look at them.
+"""
+function wp_figure(preset::Symbol = :main; axis = true, three_d = false)
     wp_use()
     haskey(WP.sizes, preset) || error("unknown preset $preset; use one of $(keys(WP.sizes))")
     w, h = getfield(WP.sizes, preset)
     fig = Figure(; size = (w, h))
     fig.attributes[:wp_preset] = preset
     fig.attributes[:wp_size] = (w, h)
-    axis ? (fig, Axis(fig[1, 1])) : fig
+    axis || return fig
+    three_d ? (fig, Axis3(fig[1, 1])) : (fig, Axis(fig[1, 1]))
 end
 
 wp_series(i::Integer; marker = false, dash = false) = begin
@@ -177,7 +193,8 @@ function wp_save(fig, name::AbstractString; alt::AbstractString, data = String[]
     out = joinpath(project, WP.output.out_dir, "$name.$(WP.output.format)")
     meta = joinpath(project, WP.output.meta_dir, "$name.json")
     mkpath(dirname(out)); mkpath(dirname(meta))
-    CairoMakie.save(out, fig; px_per_unit = WP.output.scale)
+    # backend = CairoMakie: identical files even when GLMakie is the active (interactive) backend
+    save(out, fig; backend = CairoMakie, px_per_unit = WP.output.scale)
     ver(m) = try string(pkgversion(m)) catch; "unknown" end
     side = Dict{String, Any}(
         "name" => name, "image" => relpath(out, project), "alt" => alt, "note" => note,
