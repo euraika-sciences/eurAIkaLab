@@ -22,7 +22,8 @@ using CairoMakie
 using SHA, Dates, Printf
 
 export wp_theme, wp_use, wp_figure, wp_series, wp_highlight, wp_context, wp_cmap,
-       wp_direct_label!, wp_panel_labels!, wp_check, wp_save, WP
+       wp_direct_label!, wp_panel_labels!, wp_check, wp_save, WP,
+       wp_inbox_start, wp_inbox_stop
 
 include(joinpath(@__DIR__, "wp_style_gen.jl"))
 
@@ -103,6 +104,58 @@ function wp_theme()
 end
 
 wp_use() = set_theme!(wp_theme())
+
+# ------------------------------------------------------------------ inbox for `/plot -run`
+# The agent cannot type into your REPL, but it can write a file. While the inbox runs, saving
+# code to `plots/_inbox.jl` runs it in Main, with your variables, as if typed at the prompt.
+# It checks the file's modification time twice a second (more reliable on Windows than
+# file-change events, which miss saves done by writing a temporary file and renaming it).
+const _INBOX = Ref{Union{Task, Nothing}}(nothing)
+
+"""
+    wp_inbox_start(path = joinpath(pwd(), "plots", "_inbox.jl"))
+
+Run the code in `path` whenever the file changes. Anything written there runs in your
+session, so start the inbox only while you want `/plot -run`, and stop it with `wp_inbox_stop()`.
+"""
+function wp_inbox_start(path::AbstractString = joinpath(pwd(), "plots", "_inbox.jl"))
+    wp_inbox_stop()
+    path = abspath(path)
+    mkpath(dirname(path)); isfile(path) || touch(path)
+    _INBOX[] = @async begin
+        lastm = mtime(path)
+        lastcode, lastrun = "", 0.0
+        while true
+            sleep(0.5)
+            mtime(path) == lastm && continue
+            sleep(0.3)                                  # let the write finish
+            lastm = mtime(path)                         # after the wait: a save in two steps counts once
+            code = read(path, String)
+            isempty(strip(code)) && continue
+            # Some editors and agents touch the file twice per save; skip a repeat within 2 s.
+            (code == lastcode && time() - lastrun < 2.0) && continue
+            lastcode, lastrun = code, time()
+            try
+                include_string(Main, code, path)
+                @info "plot inbox: ran $(basename(path))"
+            catch e
+                @error "plot inbox: the code in $(basename(path)) failed" exception = (e, catch_backtrace())
+            end
+        end
+    end
+    @info "plot inbox running: code saved to $path will run in this session. Stop with wp_inbox_stop()."
+    path
+end
+
+"""Stop the inbox started by `wp_inbox_start`."""
+function wp_inbox_stop()
+    t = _INBOX[]
+    if t !== nothing && !istaskdone(t)
+        try schedule(t, InterruptException(); error = true) catch end
+    end
+    _INBOX[] = nothing
+    nothing
+end
 
 """
 New figure at a preset size with one Axis (or Axis3 with `three_d = true`).

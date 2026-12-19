@@ -217,7 +217,19 @@ if (Get-Command 'Rscript' -CommandType Application -ErrorAction SilentlyContinue
 }
 
 # ---------------------------------------------------------------- Octave (optional, MATLAB-compatible)
-$null = Test-Version 'Octave' 'octave-cli' '--version'
+# The Windows installer does not put Octave on PATH; look in its usual install folders too.
+if (Get-Command 'octave-cli' -CommandType Application -ErrorAction SilentlyContinue) {
+  $null = Test-Version 'Octave' 'octave-cli' '--version'
+} else {
+  $oc = $null
+  foreach ($root in @($env:ProgramFiles, (Join-Path $env:LOCALAPPDATA 'Programs'))) {
+    if (-not $root) { continue }
+    $oc = Find-Newest (Join-Path $root 'GNU Octave\Octave-*\mingw64\bin\octave-cli.exe')
+    if ($oc) { break }
+  }
+  if ($oc) { $null = Test-Version 'Octave' $oc '--version' "$oc (not on PATH)" }
+  else { Add-Result 'Octave' 'NOT INSTALLED' '' 'octave-cli not on PATH or in the usual GNU Octave folders' }
+}
 
 # ---------------------------------------------------------------- Wolfram
 $have.Wolfram = Test-Version 'wolframscript' 'wolframscript' '-version'

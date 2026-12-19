@@ -26,10 +26,20 @@ IV   mean x 9.00  var x 11.00  mean y 7.50  var y 4.123  r 0.817  fit y = 3.00 +
 The script leaves `x1, y1` … `x4, y4` in the REPL. With `analysis.jl` open in the editor, ask the agent:
 
 ```
-/plot y3,x3 -scatter -name anscombe-III
+/plot x3,y3 -scatter -run -name anscombe-III
 ```
 
-It returns a CairoMakie snippet in the house style to paste into the REPL. Try all four: the numbers above are the same, the pictures are not.
+The first name goes on the horizontal axis. With `-run` the agent writes a CairoMakie snippet in the house style to `plots/_inbox.jl`, and your REPL runs it, as long as you started the inbox with `plotlab()` (see `skills/plot/adapters/julia/startup-snippet.jl`). Without `-run`, it answers with the snippet for you to paste. Try all four: the numbers above are the same, the pictures are not.
+
+## The four-panel figure
+
+`anscombe-quartet.py` draws Figure 4 of the article, all four sets with their shared least-squares line, using the Python adapter of the plot skill:
+
+```
+python examples/julia-data-analysis/anscombe-quartet.py
+```
+
+It needs NumPy and Matplotlib, and writes the image to `img/` beside the script.
 
 ## Data
 

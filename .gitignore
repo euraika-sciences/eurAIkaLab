@@ -4,4 +4,8 @@
 .lake/
 # Wolfbook plot images written next to a notebook when it runs
 examples/**/img/
+# /plot -run writes here; the REPL inbox runs it
+**/plots/_inbox.jl
+# wp_save provenance records (hold local absolute paths)
+examples/**/plots/*.json
 __pycache__/

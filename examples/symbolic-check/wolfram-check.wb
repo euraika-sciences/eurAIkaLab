@@ -4,84 +4,28 @@
    "kind": 2,
    "value": "Simplify[D[1/(1 + Exp[-x]), x] == (1/(1 + Exp[-x])) (1 - 1/(1 + Exp[-x]))]",
    "languageId": "wolfram",
-   "outputs": [
-    {
-     "items": [
-      {
-       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"341400\" data-output-id=\"0\" data-out-n=\"1\" data-sub-idx=\"0\" data-output-format=\"WLLatex\" data-output-is-graphics=\"0\" data-cell-idx=\"0\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[1]=</span></div><div class=\"wl-output-content\"><div class=\"vscode-wolfram-wllatex-prerendered\" data-page-width-em=\"29\" data-latex-b64=\"XG1hdGhybXtUcnVlfQ==\"><span class=\"katex-display\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">True</span></span></span></span></span></span></div></div></div>",
-       "mime": "x-application/wolfram-language-html"
-      },
-      {
-       "data": "Out[1]= \\mathrm{True}",
-       "mime": "text/plain"
-      }
-     ],
-     "id": "2bd6bbfe-82d7-41ca-b72e-76cd7ca6bb42"
-    }
-   ],
+   "outputs": [],
    "metadata": {}
   },
   {
    "kind": 2,
    "value": "Integrate[x^2 Exp[-x], x]",
    "languageId": "wolfram",
-   "outputs": [
-    {
-     "items": [
-      {
-       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"341400\" data-output-id=\"1\" data-out-n=\"2\" data-sub-idx=\"0\" data-output-format=\"WLLatex\" data-output-is-graphics=\"0\" data-cell-idx=\"1\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[2]=</span></div><div class=\"wl-output-content\"><div class=\"vscode-wolfram-wllatex-prerendered\" data-page-width-em=\"28\" data-latex-b64=\"XG1hdGhybXtlfV57LXh9XCxcbGVmdCgteF4yLTJcLHgtMlxyaWdodCk=\"><span class=\"katex-display\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1.2141em;vertical-align:-0.35em;\"></span><span class=\"mord\"><span class=\"mord mathrm\">e</span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8213em;\"><span style=\"top:-3.113em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">−</span><span class=\"mord mathnormal mtight\">x</span></span></span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"minner\"><span class=\"mopen delimcenter\" style=\"top:0em;\"><span class=\"delimsizing size1\">(</span></span><span class=\"mord\">−</span><span class=\"mord\"><span class=\"mord mathnormal\">x</span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8641em;\"><span style=\"top:-3.113em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">2</span></span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mord\">2</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord mathnormal\">x</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mord\">2</span><span class=\"mclose delimcenter\" style=\"top:0em;\"><span class=\"delimsizing size1\">)</span></span></span></span></span></span></span></div></div></div>",
-       "mime": "x-application/wolfram-language-html"
-      },
-      {
-       "data": "Out[2]= \\mathrm{e}^{-x}\\,\\left(-x^2-2\\,x-2\\right)",
-       "mime": "text/plain"
-      }
-     ],
-     "id": "58b0a98a-cb34-4886-a6c4-5536d9a030ea"
-    }
-   ],
+   "outputs": [],
    "metadata": {}
   },
   {
    "kind": 2,
    "value": "Integrate[x^2 Exp[-x], {x, 0, Infinity}]",
    "languageId": "wolfram",
-   "outputs": [
-    {
-     "items": [
-      {
-       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"341400\" data-output-id=\"2\" data-out-n=\"3\" data-sub-idx=\"0\" data-output-format=\"WLLatex\" data-output-is-graphics=\"0\" data-cell-idx=\"2\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[3]=</span></div><div class=\"wl-output-content\"><div class=\"vscode-wolfram-wllatex-prerendered\" data-page-width-em=\"28\" data-latex-b64=\"Mg==\"><span class=\"katex-display\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6444em;\"></span><span class=\"mord\">2</span></span></span></span></span></div></div></div>",
-       "mime": "x-application/wolfram-language-html"
-      },
-      {
-       "data": "Out[3]= 2",
-       "mime": "text/plain"
-      }
-     ],
-     "id": "90d27445-b292-40dc-b68a-efad1e1b1f03"
-    }
-   ],
+   "outputs": [],
    "metadata": {}
   },
   {
    "kind": 2,
    "value": "Plot[x^2 Exp[-x], {x, 0, 10}]",
    "languageId": "wolfram",
-   "outputs": [
-    {
-     "items": [
-      {
-       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"341400\" data-output-id=\"3\" data-out-n=\"4\" data-sub-idx=\"0\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"3\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[4]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"c:\\\\Users\\\\johnx\\\\Documents\\\\WildPeaches\\\\Projects\\\\eurAIkaLab\\\\code\\\\examples\\\\symbolic-check\\\\img\\\\wolfram-check\\\\wl_1608sx0iqy18o.svg\" width=\"480\" height=\"295\" src=\"img/wolfram-check/wl_1608sx0iqy18o.svg\" data-wl-plot=\"c:\\\\Users\\\\johnx\\\\Documents\\\\WildPeaches\\\\Projects\\\\eurAIkaLab\\\\code\\\\examples\\\\symbolic-check\\\\img\\\\wolfram-check\\\\wl2d_19ulco32f2osr.json\" data-wl-plot-src=\"img/wolfram-check/wl2d_19ulco32f2osr.json\"/></div></div>",
-       "mime": "x-application/wolfram-language-html"
-      },
-      {
-       "data": "(* output: graphics *)\nPlot[x^2 Exp[-x], {x, 0, 10}]",
-       "mime": "text/plain"
-      }
-     ],
-     "id": "ed097c74-4bf8-4749-ac4b-550840ce1e40"
-    }
-   ],
+   "outputs": [],
    "metadata": {}
   }
  ],

@@ -39,6 +39,7 @@ display(fig)
 - Heatmap: `hm = heatmap!(ax, x, y, Z; colormap = wp_cmap(:sequential)); Colorbar(fig[1, 2], hm; label = "… (unit)")`.
 - Log axis: `ax.yscale = log10`.
 - **Interactive window (`-gl`):** add `using GLMakie; GLMakie.activate!(inline = false)` after the setup line. `display(fig)` then opens a window: scroll to zoom, right-drag to pan, Ctrl+left-click to reset (2D only; in 3D, left-drag rotates). GLMakie reuses one window, so a second `display` replaces the first plot; for a separate window use `display(GLMakie.Screen(), fig)`. `wp_save` still writes the file with CairoMakie. `CairoMakie.activate!()` switches back to the plot pane.
+- **Run in the REPL (`-run`):** once per session the user runs the setup line, then `wp_inbox_start(raw"WS/plots/_inbox.jl")`. After that, write each snippet (without the setup line) to `WS/plots/_inbox.jl`; the REPL runs it within about a second, with the user's variables. `wp_inbox_stop()` stops it.
 - 3D surface (`-surface`): `fig, ax = wp_figure(:main_square; three_d = true); surface!(ax, x, y, Z; colormap = wp_cmap(:sequential))`, with `ax.xlabel`, `ax.ylabel` and `ax.zlabel`. Suggest `-gl` with it, since 3D is easier to read when it can be rotated.
 
 ## R (ggplot2)
